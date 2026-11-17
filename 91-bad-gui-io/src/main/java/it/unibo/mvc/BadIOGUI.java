@@ -5,17 +5,22 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static javax.swing.JOptionPane.showMessageDialog;
+
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.List;
+// import java.nio.file.Files;
+// import java.nio.file.Path;
 import java.util.Random;
 
 /**
@@ -47,6 +52,18 @@ public class BadIOGUI {
         frame.setContentPane(canvas);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         /*
+         * 01.01
+         */
+        final JPanel innerCanvas = new JPanel();
+        innerCanvas.setLayout(new BoxLayout(innerCanvas, BoxLayout.X_AXIS));
+        canvas.add(innerCanvas, BorderLayout.CENTER);
+        innerCanvas.add(write);
+        /*
+         * 01.02
+         */
+        final JButton read = new JButton("Read on file");
+        innerCanvas.add(read);
+        /*
          * Handlers
          */
         write.addActionListener(
@@ -60,15 +77,33 @@ public class BadIOGUI {
                      * operation. I/O operations may take a long time, during which
                      * your UI becomes completely unresponsive.
                      */
-                    try (PrintStream ps = new PrintStream(PATH, StandardCharsets.UTF_8)) {
+                    try (PrintStream ps = new PrintStream(PATH, UTF_8)) {
                         ps.print(randomGenerator.nextInt());
                     } catch (final IOException e) {
-                        JOptionPane.showMessageDialog(frame, e, "Error", JOptionPane.ERROR_MESSAGE);
+                        showMessageDialog(frame, e, "Error", JOptionPane.ERROR_MESSAGE);
                         e.printStackTrace(); // NOPMD: allowed as this is just an exercise
                     }
                 }
             }
         );
+        read.addActionListener(
+            new ActionListener() {
+                @Override
+                public void actionPerformed(final ActionEvent ignored) {
+                    // try {
+                    //     IO.println(Files.readAllLines(Path.of(PATH), StandardCharsets.UTF_8));
+                    // } catch (IOException e) {
+                    //     JOptionPane.showMessageDialog(frame, e, "Error", JOptionPane.ERROR_MESSAGE);
+                    //     e.printStackTrace();
+                    // }
+                    try (BufferedReader r = new BufferedReader(new FileReader(PATH, UTF_8))) {
+                        IO.println(r.readLine());
+                    } catch (final IOException e) {
+                        showMessageDialog(frame, e, "Error", JOptionPane.ERROR_MESSAGE);
+                        e.printStackTrace(); // NOPMD: allowed as this is just an exercise
+                    }
+                }
+            });
     }
 
     private void display() {
@@ -90,6 +125,10 @@ public class BadIOGUI {
          * on screen. Results may vary, but it is generally the best choice.
          */
         frame.setLocationByPlatform(true);
+        /*
+         * Resize the frame to minimum size
+         */
+        frame.pack();
         /*
          * OK, ready to push the frame onscreen
          */
